@@ -1,8 +1,10 @@
 % Paper for the Advanced Data Analytics project, HEC Lausanne, autumn 2026.
-% Uses the SIAM article class (siamart171218.cls), which is not committed to the
-% repository; see README.md for where to get it. Tables are written by the
-% notebooks into ../results/tables and figures into ../figures.
-\documentclass{siamart171218}
+% Compile with pdfLaTeX, BibTeX, then pdfLaTeX twice.
+% The current SIAM class is bundled in the Overleaf project. The 2017
+% class is a fallback for users with the older course template.
+\IfFileExists{siamart251216.cls}
+  {\documentclass[final,a4paper]{siamart251216}}
+  {\documentclass[final,a4paper]{siamart171218}}
 
 \usepackage{amsfonts}
 \usepackage{graphicx}
@@ -10,7 +12,25 @@
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{placeins}
+\usepackage{needspace}
+\usepackage{microtype}
+% Use equal margins for single-page PDF viewing and printing on A4.
+\usepackage[a4paper,twoside=false,hcentering,vcentering,textwidth=144mm,textheight=235mm]{geometry}
+\setlength{\voffset}{0pt}
+\definecolor{linkink}{HTML}{154E67}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\floatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.76}
+\renewcommand{\textfraction}{.11}
+\renewcommand{\floatpagefraction}{.70}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
 \usepackage[utf8]{inputenc}
+\usepackage[T1,OT1]{fontenc}
 \graphicspath{{../figures/}}
 \setlength{\emergencystretch}{2em}
 
@@ -20,14 +40,16 @@
 
 \title{Do Interest Rates Help Forecast Swiss Housing Vacancy?
   Evidence from Cantons and Flat Sizes, 2012--2026\thanks{Semester project,
-  Advanced Data Analytics, HEC Lausanne, autumn 2026. Code and data:
-  \url{https://github.com/REPLACE-WITH-USERNAME/REPLACE-WITH-REPOSITORY}.}}
+  Advanced Data Analytics, HEC Lausanne, autumn 2026.\newline
+  Code and data at \href{https://github.com/marcoelasmar-ctrl/advanced_data_science_2026}{%
+    {\fontencoding{T1}\fontfamily{lmtt}\selectfont https://github.com/marcoelasmar-ctrl/advanced\_data\_science\_2026}}}}
 
 \author{Marco El Asmar\thanks{HEC Lausanne, University of Lausanne
   (\email{marco.elasmar@unil.ch}).}}
 
 \ifpdf
 \hypersetup{
+  colorlinks=true,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,
   pdftitle={Do Interest Rates Help Forecast Swiss Housing Vacancy?},
   pdfauthor={M. El Asmar}
 }
@@ -38,20 +60,18 @@
 \maketitle
 
 \begin{abstract}
-  Swiss vacancy rates rose from below 1\% to 1.72\% during the years of negative
-  interest rates and fell back to 0.93\% after the rate rises of 2022--23. This paper
-  asks whether interest rates help forecast next year's change in the vacancy rate by
-  canton and flat size, beyond what housing-market data already contain. I rebuild
-  vacancy rates for 26 cantons and six flat sizes from official counts, and compare
-  ridge regression, a random forest, gradient boosting and a small neural network, each
-  fitted with and without six interest-rate features, tuned on forecasts made in
-  2012--2020 and tested on forecasts made in 2021--2025. The rates do not help. They
-  never lower the test error, in any model or robustness check, and they make the linear
-  model much worse, because the post-2022 rates lie outside anything seen in training.
-  The best forecasts use housing data alone and cut the mean squared error of a
-  no-change forecast by about a fifth. A Gaussian process makes the problem visible: given
-  the rates, it uses the mortgage rate as a marker of the year rather than as an economic
-  signal, and its uncertainty nearly doubles under the rate environments it has never seen.
+  Switzerland's vacancy rate reached 1.72\% in 2020 and fell to 0.93\% by 2026.
+  Do interest rates help forecast the next year's change in vacancy once local housing
+  conditions are known? I reconstruct vacancy rates for 26 cantons and six flat sizes
+  from official counts. I fit ridge regression, random forest, gradient boosting and a
+  neural network with and without six interest-rate features. The models use the
+  2012--2020 forecast origins for training and the 2021--2025 origins for testing.
+  Adding rates increases overall test root mean squared error for all four models,
+  with the largest increase for ridge regression. This pattern holds across five
+  robustness checks. The best forecast, from the neural network with housing
+  features alone, reduces mean squared error by 19\% relative to a no-change forecast.
+  In a Gaussian process model, estimated uncertainty about the expected change in
+  vacancy nearly doubles when rates move beyond their training range.
 \end{abstract}
 
 \begin{keywords}
@@ -77,7 +97,7 @@ than doubled.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{fig1_vacancy_and_rates.pdf}
+  \includegraphics[width=0.93\linewidth]{fig1_vacancy_and_rates.pdf}
   \caption{(a) The Swiss vacancy rate, published by the Federal Statistical Office for
     1 June of each year. (b) Monthly averages of SARON, the 10-year Confederation bond yield
     and the mean rate on new 5-year fixed-rate mortgages. Shaded: months with SARON below
@@ -85,36 +105,26 @@ than doubled.
   \label{fig:rates}
 \end{figure}
 
-The picture invites a simple story: cheap money pushed investors into building rental
-flats, the flats stood empty, and when money became expensive again building slowed and
-the market tightened \cite{DiPasqualeWheaton1992}. But one cycle is weak evidence, and much
-else changed after 2020: the pandemic, migration, the pipeline of projects under way. The
-useful question is whether knowing the rates \emph{improves a forecast} that already uses
-what the housing market itself reveals.
+Lower financing costs could encourage rental construction and increase vacancy if
+supply grows faster than demand \cite{DiPasqualeWheaton1992}. Migration, the pandemic
+and the completion of projects already under construction could also explain the
+changes after 2020. The question here is whether rates improve forecasts once housing
+market information is available.
 
-This paper answers that question on a panel of 26 cantons $\times$ 6 flat sizes, with
-forecasts made every year from 2012 to 2025. Ridge regression, a random forest, gradient
-boosting and a small neural network are each fitted with and without six interest-rate
-features, tuned only on the negative-rate years and tested, untouched, on the years of rising
-and falling rates. A Gaussian process is added to show \emph{why} the result comes out as it
-does.
-
-The answer is no. Adding the rates never lowers the test error, for any model or under any
-of five robustness checks, and for the linear model it raises the error by 40\%. The reason
-is structural: the rates are the same for every canton in a given year, so nine training
-years carry nine observations of them, and the rates of 2023--2025 lie outside all nine.
-Housing data alone, by contrast, beat a no-change forecast by about a fifth in mean squared
-error.
+I test forecasts for 26 cantons and six flat sizes. All 156 groups share the same
+national rates each year, leaving only nine annual observations of rates for training.
+Adding rates increases the overall test error in all four main models. Ridge regression shows the largest
+increase in root mean squared error (RMSE), about 40\%.
 
 % ---------------------------------------------------------------------------
-\section{The research question and the relevant literature}
+\Needspace{7\baselineskip}
+\section{Research question and related literature}
 \label{sec:question}
 
-\textbf{Question.} \emph{Do interest rates improve forecasts of next year's change in the
-vacancy rate, by canton and flat size, beyond housing-market information alone? And does a
-model trained in the negative-rate era (2012--2020) still work after the rate rises of
-2022--23?} The hypothesis is that a model given SARON, the 10-year Confederation yield and
-the mortgage rate forecasts better, out of sample, than the same model without them.
+Do interest rates help predict next year's change in vacancy
+after accounting for local housing conditions? I test whether adding SARON, the
+10-year Confederation yield and the five-year mortgage rate improves forecasts,
+particularly after the rate increases of 2022 and 2023.
 
 \textbf{Vacancy and rents.} The vacancy rate has a long history as the measure of
 disequilibrium in rental markets. Rosen and Smith \cite{RosenSmith1983} show that rents rise
@@ -142,6 +152,7 @@ because the rates vary only from year to year, the effective sample for the ques
 number of years, not the number of rows.
 
 % ---------------------------------------------------------------------------
+\Needspace{8\baselineskip}
 \section{Methodology}
 \label{sec:method}
 
@@ -163,6 +174,7 @@ yield and the 5-year mortgage rate, and their changes from the year before. Cant
 size enter as indicator variables. Note that $z_t$ carries no index $i$: every cell sees the
 same rates in a given year.
 
+\Needspace{10\baselineskip}
 \subsection{Models}
 The benchmark is the \emph{no-change} forecast $\hat y_{i,t}=0$, which predicts that next
 year's vacancy rate equals this year's. Four models are compared against it, each fitted
@@ -180,11 +192,12 @@ twice, on $x$ alone and on $(x,z)$:
     its fit depends on the random starting point, its forecast is the average of five fits
     with different seeds.
 \end{itemize}
-The trees cannot predict outside the range of the targets they were trained on, and treat
-any input beyond the training range like the most extreme value seen in training.
+Holding other features fixed, a tree assigns all values above its highest split on a
+feature to the same branch. This limits how the forest and boosting respond to unusually high rates.
 
+\Needspace{6\baselineskip}
 \subsection{Tuning without looking ahead}
-The forecast origins are split by time: 2012--2020 for training and tuning (1,404 rows),
+I split the forecast origins chronologically, using 2012--2020 for training and tuning (1,404 rows) and
 2021--2025 for testing (780 rows). Hyperparameters are chosen by expanding-window
 cross-validation \cite{BergmeirHyndmanKoo2018}: for each validation year $k=2016,\dots,2020$,
 a model is fitted on all origins before $k$ and scored on origin $k$. No information leaks
@@ -209,7 +222,7 @@ set to the values of one historical year at a time, so that only rate combinatio
 occurred are used. \emph{Grouped permutation importance} \cite{Breiman2001} shuffles a group of
 features across the test rows and records how much the RMSE rises.
 
-\subsection{Extension: a Gaussian process}
+\subsection{Gaussian process extension}
 A Gaussian process (GP) regression \cite{RasmussenWilliams2006} with a squared-exponential
 kernel and one length scale per input (automatic relevance determination) is fitted with
 and without the rate features. Its hyperparameters are set by maximising the marginal
@@ -220,10 +233,11 @@ moves by a third of a point when a single flat falls empty. If vacant flats beha
 like independent counts, the variance of a one-year change in a cell's rate would be about
 $\sigma_i^2 = 2\cdot 100\, v_i / N_i$ (pp$^2$), with $N_i$ the cell's dwellings. This per-cell
 variance is added to the diagonal of the kernel matrix, on top of a homoscedastic noise term
-that is still estimated. The choice is checked on the validation years only (\cref{sec:gp}).
+that is still estimated. The choice is checked on the validation years only (Section~\ref{sec:gp}).
 
 % ---------------------------------------------------------------------------
-\section{The data set: its source, and how it was cleaned}
+\Needspace{8\baselineskip}
+\section{Data sources and cleaning}
 \label{sec:data}
 
 \subsection{Sources}
@@ -242,12 +256,13 @@ Four public sources are combined; all were downloaded on 21 October 2026 by
     and the mean rate on new 5-year fixed-rate mortgages from the Swiss National Bank.
 \end{itemize}
 
+\Needspace{11\baselineskip}
 \subsection{Rebuilding the vacancy rates}
 FSO defines the vacancy rate as the dwellings empty on 1 June of year $t$ divided by the
 dwelling stock at the end of year $t-1$. Rates by flat size are not published and were rebuilt
-this way, using the published canton totals as a check. The first attempt matched every
-canton to the second decimal except two: Jura was too high by up to 0.37 points in
-\emph{every} year, and Bern slightly too low. The cause is a boundary change. The municipality
+this way, using the published canton totals as a check. The initial calculation matched all cantons to two decimal places except Jura
+and Bern. Jura's rate was consistently too high, by up to 0.37 percentage points,
+and Bern's was slightly too low. The cause is a boundary change. The municipality
 of Moutier moved from Bern to Jura on 1 January 2026, and the vacancy counts already place it
 in Jura for all years, whereas the stock file still counts it in Bern. Moving Moutier's
 dwellings from Bern to Jura in every year and flat size makes all 432 canton-years
@@ -276,7 +291,7 @@ reaching $1.64\%$. The mortgage rate leaves its training range in 2023 and 2024.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{fig3_rate_ranges.pdf}
+  \includegraphics[width=0.93\linewidth]{fig3_rate_ranges.pdf}
   \caption{The twelve-month rate averages that enter the models, by forecast origin. Grey
     band: the range seen in training (origins 2012--2020).}
   \label{fig:ranges}
@@ -306,7 +321,7 @@ Most of the variation is idiosyncratic, especially in small cells.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{fig2_sizes_and_target.pdf}
+  \includegraphics[width=0.93\linewidth]{fig2_sizes_and_target.pdf}
   \caption{(a) The national vacancy rate by flat size, rebuilt from counts and stock. (b) The
     target, next year's change in the vacancy rate, across the 156 cells at each forecast origin
     (boxes: quartiles; whiskers: $1.5\times$ the interquartile range; outliers not drawn). Dashed
@@ -315,39 +330,36 @@ Most of the variation is idiosyncratic, especially in small cells.
 \end{figure}
 
 % ---------------------------------------------------------------------------
-\section{The implementation}
+\FloatBarrier
+\Needspace{6\baselineskip}
+\section{Implementation}
 \label{sec:implementation}
 
-The analysis is written in Python 3.12, the version of the course's Nuvolos workspace, with
-pandas, scikit-learn \cite{Pedregosa2011}, SciPy and matplotlib. The repository separates
-the stages so that each can be found and run on its own: \texttt{01\_get\_data.py} downloads
-the raw files; the notebooks \texttt{02\_clean}, \texttt{03\_explore}, \texttt{04\_models},
-\texttt{05\_evaluate}, \texttt{06\_robustness} and \texttt{07\_gp} each start by reading what
-the previous stage saved and end by saving what the next one needs. Code used in more than one
-notebook, the feature lists, the year-based folds, the error measures, the model definitions
-and the year-level tests, lives in \texttt{helpers.py}.
+I used Python 3.12 with pandas, scikit-learn \cite{Pedregosa2011}, SciPy and
+matplotlib. The repository includes the downloaded data, so the analysis can run
+offline after the packages have been installed. The script \texttt{run\_all.sh}
+executes notebooks 02 to 07 in sequence, each in a fresh kernel. A complete run
+takes about four minutes on the machine used for the initial test.
 
-Three practices make the results checkable. Every random element (forest, boosting, network
-seeds, bootstrap) uses a fixed seed. Every figure and table in this paper is written by the
-notebooks: the tables as \LaTeX\ files that the paper includes unchanged. And every number
-quoted in the text is printed by a notebook; the main ones are also collected in
-\texttt{results/numbers.json}. All
-notebooks run from a fresh kernel, top to bottom, in about four minutes; the script
-\texttt{run\_all.sh} runs them in order. Hyperparameters are searched with scikit-learn's
-\texttt{GridSearchCV} on the year folds, and all preprocessing (standardisation, one-hot
-encoding) sits inside pipelines, so it is refitted on each fold's training data only.
-\Cref{tab:hyperparameters} lists the hyperparameters chosen.
+The notebooks share feature definitions, annual splits, model specifications and
+error measures through \texttt{helpers.py}. I used \texttt{GridSearchCV} with the
+expanding annual folds. Each pipeline estimates its scaling and encoding from the
+training part of each fold. \Cref{tab:hyperparameters} reports the selected settings.
+
+The analysis uses fixed random seeds. The notebooks generate the figures and
+\LaTeX\ tables included in this paper and save the main statistics in
+\texttt{results/numbers.json}.
 
 \input{../results/tables/tab2_hyperparameters.tex}
 
 % ---------------------------------------------------------------------------
+\Needspace{8\baselineskip}
 \section{Results}
 \label{sec:results}
-The results come in four steps: how accurate the models are, whether the rates help, why they
-do not, and whether that conclusion survives changes to the design. A Gaussian process closes
-the section.
+I first compare the models with the no-change forecast. I then measure how forecast
+errors change when I add interest rates to the same set of housing features.
 
-\subsection{Housing data beat the benchmark; the trees do not}
+\subsection{Forecast accuracy relative to the benchmark}
 \Cref{tab:accuracy} reports the accuracy of every model. On the validation years all four
 models beat the no-change forecast, by 11 to 20\% in mean squared error, with or without
 rates. On the test years the picture splits. Ridge and the neural network, using housing
@@ -368,32 +380,30 @@ points, carry the upward drift of the boom years into years of falling vacancy. 
 network, which can extrapolate the falling national rate beyond its training range, forecast
 $-0.09$ and $-0.07$ on average: still too little of a fall, but in the right direction.
 
-\subsection{Adding the rates never helps}
-\Cref{tab:rategain} answers the main question. In the validation years the rates make almost
-no difference: the change in RMSE lies between $-0.001$ and $+0.011$ points, no test comes
-close to significance, and the rates help in one to three of five years, about what chance
-would give. In the test years they make every model worse. For gradient boosting and the
-neural network the squared error is higher with the rates in all five test years ($p=0.04$
-for both). For ridge the damage is largest, an RMSE of 0.537 instead of 0.382, but it is
-concentrated in 2023--2025 and so is less regular ($p=0.13$). For the random forest the rates
-barely matter.
+\subsection{Adding rates raises overall test error}
+During validation, adding rates changed RMSE by between $-0.001$ and $+0.011$
+percentage points (\cref{tab:rategain}). Across the five test years, RMSE rose for
+all four models. For boosting and the neural network, mean squared error rose in
+each test year ($p=0.04$ for both). For ridge, RMSE rose from 0.382 to 0.537, with
+most of the increase in 2023--2025 ($p=0.13$). For the random forest, rates reduced
+error in three years but raised overall RMSE from 0.452 to 0.455.
 
 \input{../results/tables/tab4_rate_gain.tex}
 
-\Cref{fig:byyear} shows where the damage happens. Ridge with rates is as accurate as ridge
-without them in 2021 and 2022, then fails from 2023 on, worst in 2023 (an RMSE of 0.72 instead
-of 0.32), the first year in which SARON and the mortgage rate lie far above their training
-range. The neural network with rates is worse than without them in every test year.
+\Cref{fig:byyear} shows when the largest gap opened. In 2021 and 2022, ridge
+performed similarly with and without rates. In 2023, SARON and mortgage rates
+rose well beyond their training ranges, and RMSE reached 0.72 points with rates
+compared with 0.32 without them.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{fig4_error_by_year.pdf}
+  \includegraphics[width=0.93\linewidth]{fig4_error_by_year.pdf}
   \caption{RMSE by forecast origin, with and without the rate features. Validation years to the
     left of the dotted line, test years to the right. Dashed grey: the no-change forecast.}
   \label{fig:byyear}
 \end{figure}
 
-\subsection{Why: the models have learned nothing they can use}
+\subsection{Forecasts outside the training range}
 \Cref{fig:scenarios} applies the rate-scenario analysis. Under the rate environments of
 2012--2022, every model's average forecast stays within a band less than 0.2 points wide. Under
 those of 2023 and 2024, ridge forecasts an average fall in vacancy of 0.75 and 0.56 points,
@@ -408,7 +418,7 @@ responses carries information that improves the forecast.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{fig5_rate_scenarios.pdf}
+  \includegraphics[width=0.93\linewidth]{fig5_rate_scenarios.pdf}
   \caption{Rate-scenario analysis. The housing features of the 780 test rows are held fixed and
     the six rate features are set to the values of the year on the horizontal axis. Each line is
     a model's average forecast. Shaded: rate environments outside the training range (by more
@@ -417,6 +427,7 @@ responses carries information that improves the forecast.
   \label{fig:scenarios}
 \end{figure}
 
+\Needspace{7\baselineskip}
 The permutation importances in \cref{fig:importance} agree. Shuffling the six rate features
 across the test rows changes the RMSE of every model by less than 0.006 points, against up to
 0.07 for the cell's own vacancy history. The cell's own vacancy rate and recent change are by far
@@ -427,36 +438,39 @@ does not carry over.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{fig6_importance.pdf}
+  \includegraphics[width=0.93\linewidth]{fig6_importance.pdf}
   \caption{Grouped permutation importance on the test set for the models with rate features:
     the rise in test RMSE when the features of a group are shuffled together across rows (mean
     of 30 shuffles). Negative: the model does better without the information it learned.}
   \label{fig:importance}
 \end{figure}
 
+\FloatBarrier
+\Needspace{10\baselineskip}
 \subsection{Robustness}
-\Cref{tab:robustness} changes one thing at a time. Re-fitting every model each year, so that from
-2024 on it has seen at least one year of high rates, makes the rates less harmful for ridge but
-more harmful for the two tree models, and harmful for every model. Giving each model a single
-rate and its change instead of all six does not help either, whichever rate is chosen.
-Re-scoring the forecasts only on cells with at least 10,000 dwellings, which hold 94\% of all
-dwellings, makes the damage larger, not smaller. Across the 24 combinations of model and check,
-the rates lower the test error in none.
+\Cref{tab:robustness} reports the change in test RMSE under five alternative specifications. With annual refitting, the increase in ridge RMSE falls from 0.154 to 0.065
+percentage points. The other three models still perform worse with rates. Adding
+only one rate and its annual change at a time also increases RMSE in each case.
+Restricting the comparison to cells with at least 10,000 dwellings, which account for
+94\% of dwellings, gives the same direction of change. Across four models and six
+specifications, all 24 changes in overall RMSE are positive.
 
 \input{../results/tables/tab6_robustness.tex}
 
-\subsection{Extension: what a Gaussian process makes of the rates}
+\FloatBarrier
+\Needspace{29\baselineskip}
+\subsection{Gaussian process forecasts and uncertainty}
 \label{sec:gp}
-The GP uses the numeric housing features and the flat size, but not the 26 canton indicators,
-which the other models barely use (\cref{fig:importance}). On the validation years, a GP with
+The GP uses the numeric housing features and flat size. It excludes the canton indicators,
+which have low permutation importance in the other models (\cref{fig:importance}). On the validation years, a GP with
 the same noise for every cell is clearly worse than no change (an RMSE of 0.563 against 0.500):
 it chases the swings of tiny cells with short length scales. The count noise at its theoretical
 scale brings it just below the benchmark (0.494); a quarter of it does worse (0.546), four times
 it the same (0.493), so the theoretical scale was kept.
 
 On the test years the GP on housing features reaches an RMSE of 0.413, a skill of 3\%: better
-than the trees, worse than ridge and the network. The rates make it worse again, to 0.435
-(skill $-7\%$); they help in one of the five test years ($p=0.30$). Its 90\% predictive
+than the trees, worse than ridge and the network. Adding rates raises RMSE to 0.435
+(skill $-7\%$). Rates help in one of the five test years ($p=0.30$). Its 90\% predictive
 intervals, which add the count noise to the GP's own uncertainty, contain 94\% and 97\% of the
 test outcomes, so they are, if anything, a little too wide.
 
@@ -468,20 +482,19 @@ rate and in SARON), and neither does the level of SARON (68). The level of the m
 the other hand, gets a very short length scale (0.37), and in exchange the GP drops the national
 vacancy rate (about 1,500), which the housing-only GP uses. Over the nine training years both
 are slow-moving series that tell the years apart, and the GP uses whichever serves as the better
-marker of the year. This is the paper's problem in a single table: with nine years of rates, a
-rate effect cannot be told apart from anything else that happened in those years.
+marker of the year. With nine years of rates, it is difficult to isolate a rate effect from other changes
+over time.
 
 \Cref{fig:gp} repeats the rate-scenario analysis for the GP and adds its uncertainty about the
 expected change. Under the rates of the training years, its average forecast stays between
 $-0.11$ and $+0.15$ points. Under the rates of 2023 and 2024 it falls back on its prior, the
 average change of the training years ($+0.07$ points), and so forecasts a small rise in years in
-which vacancy fell. Unlike ridge, however, it says so: its average uncertainty about the
-expected change is 0.32 points under rate environments inside the training range and 0.60 points
-outside it.
+which vacancy fell. The average estimated standard deviation of the expected change rises from
+0.32 percentage points within the training range to 0.60 outside it.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{fig7_gp_scenarios.pdf}
+  \includegraphics[width=\linewidth]{fig7_gp_scenarios.pdf}
   \caption{Rate-scenario analysis for the Gaussian process with rate features, as in
     \cref{fig:scenarios}. Band: $\pm 1.645$ times the GP's average standard deviation for the
     expected change (cell noise excluded). Dashed: the housing-only GP, which does not depend on
@@ -494,61 +507,56 @@ outside it.
 \FloatBarrier
 
 % ---------------------------------------------------------------------------
+\Needspace{20\baselineskip}
 \section{Conclusion}
 \label{sec:conclusion}
 
-Interest rates do not help forecast changes in Swiss vacancy rates by canton and flat size,
-beyond what the housing market's own data contain. The result holds for every model, for every
-rate measure, with or without yearly re-fitting, and for small and large markets alike. The
-forecasts that work best use only the cell's own vacancy history and the national trend, and
-beat a no-change forecast by about a fifth in mean squared error.
+Across the five test years, none of the models reduced its overall forecast error
+by adding interest rates to the housing data. The neural network trained on housing
+features alone reduced mean squared error by 19\% relative to the no-change forecast.
+For ridge regression, adding rates raised RMSE from 0.382 to 0.537 percentage points.
 
-The finding is not that interest rates do not matter for housing. It is narrower: rates vary
-only over time, so a panel of 156 cells observed for nine years contains nine observations of
-them, all from one monetary regime, and in 2023 the models were asked about a different one. The linear model extrapolated a slope it had no business extrapolating;
-the trees refused to extrapolate at all; the Gaussian process, honestly, said it did not know.
-Within its range, the data simply do not reveal a rate effect strong enough to beat the noise.
+The 156 combinations of canton and flat size share the same interest rates each year.
+This leaves just nine annual rate observations for training. When rates rose above
+their earlier range, ridge extrapolated a sharp fall in vacancy. The tree models
+changed their forecasts little, while the Gaussian process estimated greater
+uncertainty. These results concern forecasting over one rate cycle. They cannot
+establish how strongly interest rates affect housing supply.
 
-The limits are those of the data. One rate cycle is a short history; the stock data, and hence
-the rates by flat size, begin only in 2010. The model sees no demand variables such as
-migration or household formation, which may be what really turned the market after 2020, and
-it works at an annual frequency, while construction responds to rates with lags of several
-years. Natural next steps are a longer national history (published canton rates go back to
-1997), building permits as a direct measure of the supply pipeline, and population data. Each
-would test whether rates matter through a channel this design cannot see.
+A longer national series could cover more rate cycles. Building permits would help
+capture delays between a financing decision and the completion of a dwelling.
+Migration and household formation could also help explain changes in demand after
+2020.
 
+\Needspace{14\baselineskip}
+\medskip
 \appendix
 \section{Declaration of tools used}
 \label{sec:tools}
 
-\textbf{Generative AI tools.}
-\begin{itemize}
-  \item \emph{Claude Code} (Anthropic; model Claude Opus 5.5), an autonomous coding agent, was
-    used for most of the implementation and writing. It wrote \texttt{helpers.py}, the notebooks
-    \texttt{02\_clean} to \texttt{07\_gp}, \texttt{run\_all.sh} and the README; it ran the
-    notebooks and inspected the raw data; it proposed the design decisions described in
-    \cref{sec:method,sec:data} (the information set and the two-year rent lag, the treatment of
-    the Moutier boundary change, the year-level inference, the per-cell noise model for the
-    Gaussian process); and it drafted the text of this paper and the slides and speaker notes
-    for the recorded presentation. Each code file names it in its header.
-  \item \emph{Claude} (claude.ai, Anthropic) drafted \texttt{code/01\_get\_data.py}, asked for a
-    script that downloads the six raw files listed in \cref{sec:data}.
-\end{itemize}
+\smallskip\textbf{Author's contribution.} I developed the research idea and decided which
+calculations and models to use. In particular, I chose to include gradient boosting
+in the comparison of vacancy forecasts with and without interest rates.
 
-\textbf{The author's own contribution.} \textcolor{red}{[To be written by the author before submission:
-what you did yourself, for example choosing the question and the data, directing the tools,
-and checking the code, the results and the text; and a statement that you have read all the
-code and can explain every result.]}
+\smallskip\textbf{Generative AI.} Claude (Anthropic) wrote the script that downloads the six
+raw data files. Claude Code (Anthropic, Claude Opus 5.5) wrote the shared Python functions,
+notebooks and run script, inspected the data and ran the analysis. It proposed
+technical choices for the rent lag, Moutier boundary adjustment, annual inference
+and Gaussian process noise model. It also drafted the README, paper and preliminary
+presentation materials. I used ChatGPT (OpenAI) for GitHub and environment setup,
+code review, editing, LaTeX layout and the repository link.
 
-\textbf{Code not written by the author or the tools above.} None. Apart from published
-libraries used as intended (pandas, NumPy, SciPy, scikit-learn, matplotlib, openpyxl,
-requests), no code was taken from other sources, from course materials, or from other
-students' projects.
+\smallskip\textbf{Other sources.} The implementation uses pandas, NumPy, SciPy, scikit-learn,
+matplotlib, openpyxl and requests. No additional code was taken from other projects
+or course materials. The paper uses the SIAM article class. The FSO and SNB data
+are included as downloaded, with attribution, for non-commercial academic use.
 
-\textbf{Other material.} The paper is typeset with SIAM's \LaTeX\ article class
-(\texttt{siamart171218}), used as provided by SIAM. The data are public. FSO data may be reused
-with the source cited, and the SNB allows its data to be used for non-commercial purposes; this
-project is non-commercial, the raw files are included unchanged, and both sources are cited.
+\clearpage
+\phantomsection
+% Improve separation of entries on the dedicated references page.
+\let\originalbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \originalbibliography{#1}\small\setlength{\itemsep}{5pt}}
 
 \bibliographystyle{siamplain}
 \bibliography{references}
