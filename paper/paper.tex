@@ -1,7 +1,7 @@
 % Advanced Data Analytics, HEC Lausanne. Compile with pdfLaTeX and BibTeX.
-% Switch the next line to \reportstylefalse for the standard SIAM layout.
+% Switch line 4 to \reportstyletrue to use the optional project-report layout.
 \newif\ifreportstyle
-\reportstyletrue
+\reportstylefalse
 \IfFileExists{siamart251216.cls}
   {\documentclass[final,a4paper,onefignum,onetabnum,oneeqnum]{siamart251216}}
   {\documentclass[final,a4paper,onefignum,onetabnum,oneeqnum]{siamart171218}}
@@ -9,7 +9,7 @@
 \usepackage{amsfonts,graphicx,booktabs,multirow,xcolor,placeins,needspace,microtype}
 \usepackage[utf8]{inputenc}
 \usepackage[T1,OT1]{fontenc}
-\usepackage{etoolbox}
+\usepackage{etoolbox,catchfile}
 \graphicspath{{../figures/}}
 \headers{Interest rates and Swiss housing vacancy}{M. El Asmar}
 \newcommand{\projectlink}{\href{https://github.com/marcoelasmar-ctrl/advanced_data_science_2026}{{\fontencoding{T1}\fontfamily{lmtt}\selectfont https://github.com/marcoelasmar-ctrl/advanced\_data\_science\_2026}}}
@@ -22,7 +22,7 @@
 \displaywidowpenalty=10000
 \raggedbottom
 
-% The two layouts use exactly the same text, figures, tables and bibliography.
+% The report and the SIAM article use the same analysis, figures and tables.
 \ifreportstyle
   \usepackage[a4paper,twoside=false,margin=25.4mm,headheight=15pt,headsep=22pt,footskip=30pt]{geometry}
   \setlength{\voffset}{0pt}
@@ -45,7 +45,7 @@
   \setlength{\parskip}{5pt plus 1pt minus 1pt}
   \setlength{\topskip}{11pt}
   \setcounter{tocdepth}{2}
-  
+
   \renewcommand\section{\@startsection{section}{1}{0pt}{-15pt plus -2pt minus -2pt}{6pt}{\normalfont\fontsize{14.4}{17.5}\selectfont\bfseries}}
   \renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-9pt plus -1pt minus -1pt}{3pt}{\normalfont\fontsize{12}{14.5}\selectfont\bfseries}}
   \renewcommand\appendix{\setcounter{section}{0}\setcounter{subsection}{0}\renewcommand\thesection{\Alph{section}}\renewcommand\theHsection{appendix.\Alph{section}}}
@@ -75,7 +75,7 @@
     \sloppy\clubpenalty=10000\widowpenalty=10000\sfcode`\.=1000\relax
     \renewcommand{\newblock}{\hskip .11em plus .33em minus .07em}}{\endlist}
   \makeatother
-  
+
   \newcommand{\reportfigurefile}[4]{%
     \par\addvspace{5pt}\noindent\begin{minipage}{\linewidth}
     \centering\includegraphics[width=#1\linewidth]{#2}\par
@@ -93,18 +93,31 @@
   }{\end{minipage}\par\addvspace{5pt}}
   \makeatother
 \else
-  \usepackage[a4paper,twoside=false,hcentering,vcentering,textwidth=138mm,textheight=224mm]{geometry}
+  % Keep the SIAM title, run-in section headings, captions and running heads.
+  \usepackage[a4paper,twoside=false,hcentering,vcentering,textwidth=145mm,textheight=236mm]{geometry}
   \setlength{\voffset}{0pt}
-  \setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+  \linespread{1.05}
+  \setlength{\parskip}{3pt plus 1pt minus 1pt}
+  \setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
   \setlength{\intextsep}{10pt plus 2pt minus 2pt}
+  \setlength{\abovecaptionskip}{5pt}
+  \setlength{\belowcaptionskip}{8pt}
+  \patchcmd{\section}{\normalsize\bfseries}{\large\bfseries}{}{}
+  \patchcmd{\section}{1.3ex}{2ex}{}{}
+
+  \AtBeginEnvironment{abstract}{\let\footnotesize\small}
+  \AtBeginEnvironment{figure}{\let\footnotesize\small}
+  \AtBeginEnvironment{table}{\let\footnotesize\small}
+  \renewcommand{\arraystretch}{1.04}
   \renewcommand{\topfraction}{.9}
   \renewcommand{\bottomfraction}{.8}
   \renewcommand{\textfraction}{.08}
   \let\defaulttabular\tabular
   \def\tabular#1{%
+    \setlength{\tabcolsep}{6pt}%
     \ifstrequal{#1}{p{2.2cm}p{4.8cm}p{4.8cm}}%
-      {\defaulttabular{lp{4.45cm}p{4.45cm}}}{\defaulttabular{#1}}}
-  
+      {\defaulttabular{lp{4.7cm}p{4.7cm}}}{\defaulttabular{#1}}}
+
   \newcommand{\reportfigurefile}[4]{%
     \begin{figure}[!htbp]\centering\includegraphics[width=#1\linewidth]{#2}
     \caption{#3}\label{#4}\end{figure}}
@@ -115,7 +128,19 @@
 \newcommand{\resulttable}[2]{%
   \begingroup\let\originalcaption\caption
   \renewcommand{\caption}[1]{\originalcaption{#2}}%
-  \input{../results/tables/#1.tex}%
+  \ifreportstyle
+    \input{../results/tables/#1.tex}%
+  \else
+    % Separate model pairs in the accuracy table without editing its values.
+    \ifstrequal{#1}{tab3_accuracy}{%
+      \CatchFileDef{\accuracytable}{../results/tables/#1.tex}{}%
+      \patchcmd{\accuracytable}{Ridge, housing}{\addlinespace[2pt]Ridge, housing}{}{}%
+      \patchcmd{\accuracytable}{Random forest, housing}{\addlinespace[2pt]Random forest, housing}{}{}%
+      \patchcmd{\accuracytable}{Gradient boosting, housing}{\addlinespace[2pt]Gradient boosting, housing}{}{}%
+      \patchcmd{\accuracytable}{Neural network, housing}{\addlinespace[2pt]\textbf{Neural network, housing}}{}{}%
+      \accuracytable
+    }{\input{../results/tables/#1.tex}}%
+  \fi
   \endgroup}
 
 \newcommand{\summarytext}{%
@@ -123,8 +148,7 @@ Switzerland's housing vacancy rate fell from 1.72\% in 2020 to 0.93\% in 2026.
 Could a forecaster have anticipated the decline by tracking interest rates?
 I reconstruct annual vacancy rates for six flat sizes in each of the 26 cantons.
 I then compare forecasts based on local housing data with forecasts that also
-use money market, government bond and mortgage rates.
-
+use money market, government bond and mortgage rates.\ifreportstyle\par\else\space\fi
 The neural network trained on housing data alone produced the most accurate
 forecasts. It reduced mean squared error by 19\% compared with predicting no
 change in vacancy. Adding interest rates increased overall test error for all
@@ -164,7 +188,7 @@ nine distinct years of rate observations from which to learn.}
 \else
   \maketitle
   \begin{abstract}\summarytext\end{abstract}
-  \begin{keywords}housing vacancy, interest rates, forecasting, machine learning, Gaussian processes, Switzerland\end{keywords}
+  \begin{keywords}housing vacancy, interest rates, forecasting, machine learning, Switzerland\end{keywords}
   \begin{AMS}62M20, 62P20, 68T05\end{AMS}
 \fi
 
@@ -177,7 +201,7 @@ Six years later, the figure was closer to one in 108. The decline began while
 interest rates were still negative and continued after Swiss borrowing costs
 rose sharply in 2022 and 2023.
 
-For anyone trying to forecast next year's vacancy rate, the timing matters.
+The sequence in Figure~\ref{fig:rates} raises a question about timing.
 A rise in mortgage rates can make a building project less attractive today,
 but it may take years before fewer new flats reach the market. Meanwhile,
 migration and the completion of projects already under way can change the
@@ -187,7 +211,11 @@ number of homes available to rent.
   {Swiss housing vacancy and monthly interest rates. Shading marks the period
   when SARON was below $-0.1\%$, from January 2015 to August 2022.}{fig:rates}
 
-\ifreportstyle\else\clearpage\fi
+\ifreportstyle\else
+The 156 combinations of canton and flat size share the same interest rates
+each year. Even a large sample of local housing markets therefore provides
+few examples of a sudden rise in borrowing costs.
+\clearpage\fi
 \section{Research Question and Literature Review}
 \label{sec:question}
 
@@ -210,9 +238,8 @@ attract new tenants and push up rates at the same time. In the second case,
 a forecaster might find that higher rates predict lower vacancy even if no
 developer changes a building plan.
 
-I test whether interest rates improve forecasts for the same 156 groups
-of dwellings. Each group represents one flat size in one canton. I first
-use housing data alone, then add national rates.
+For each canton and flat size, I compare a forecast based on housing data
+alone with a second forecast that also uses national interest rates.
 
 \begin{quote}\itshape
 Can interest rates help predict next year's change in housing vacancy once
@@ -261,6 +288,7 @@ years makes overfitting a concern~\cite{GuKellyXiu2020}.
   random starting values~\cite{GoodfellowBengioCourville2016}.
 \end{itemize}
 
+\ifreportstyle\else\clearpage\fi
 \subsection{Training and Validation}
 
 I reserve 2012--2020 for model selection and training (1,404 observations).
@@ -269,7 +297,6 @@ score the next forecast~\cite{BergmeirHyndmanKoo2018,HyndmanAthanasopoulos2021}.
 I then refit each selected model on all nine training years. The 780 forecasts
 made from 2021 to 2025 predict vacancy changes ending in 2022 to 2026.
 
-\ifreportstyle\else\clearpage\fi
 \subsection{Forecast Evaluation}
 
 The main measure is root mean squared error (RMSE). I also report RMSE weighted
@@ -331,8 +358,8 @@ year $t$ uses rent data from $t-2$.
 For each June count, I average monthly rates from the previous June through
 May and calculate the change from the preceding twelve months. The bond
 series ends in July 2025, two months after the last observation needed.
-SARON averaged between $-0.74\%$ and $0.01\%$ during training. In the test
-period it reached 1.64\%, well above anything the models had seen.
+The annual average of SARON ranged from $-0.74\%$ to $0.01\%$ during training.
+It reached 1.64\% in the test period (Figure~\ref{fig:ranges}).
 
 \ifreportstyle\else\clearpage\fi
 \reportfigurefile{0.95}{fig3_rate_ranges.pdf}
@@ -344,76 +371,98 @@ period it reached 1.64\%, well above anything the models had seen.
 
 The 26 cantons and six flat sizes yield 2,184 observations over 14 years.
 On average, vacancy rose by 0.07 percentage points a year during training
-and fell by 0.15 points a year during testing. The smallest group has just
+and fell by 0.15 points a year during testing (Table~\ref{tab:descriptive}). The smallest group has just
 219 dwellings, compared with about 15,400 in the median group.
 
 \resulttable{tab1_descriptive}{Summary statistics by period. Changes are in percentage points (pp).}
 
-\ifreportstyle\else\clearpage\fi
-\reportfigurefile{0.84}{fig2_sizes_and_target.pdf}
+\ifreportstyle\else
+\FloatBarrier
+The national averages hide sizeable differences between flat sizes.
+Figure~\ref{fig:target} shows that vacancies peaked at different levels across
+the six groups. For example, in 2020 the vacancy rate for three-room flats
+was 2.11\%, compared with 0.91\% for dwellings with six or more rooms. The right panel shows how widely the annual changes varied across
+cantons and flat sizes, even when the national trend was clear.
+\clearpage\fi
+\reportfigurefile{\ifreportstyle0.84\else0.98\fi}{fig2_sizes_and_target.pdf}
   {Vacancy by flat size and the distribution of annual changes across the 156 groups.}{fig:target}
 
 \ifreportstyle\else\FloatBarrier\fi
 \section{Implementation}
 \label{sec:implementation}
 
-The script \texttt{run\_all.sh} runs notebooks 02 to 07 in Python 3.12.
-I used scikit-learn's \texttt{GridSearchCV} to compare 8 to 24 settings per
-model~\cite{Pedregosa2011}. Each fold uses its own training data for scaling
+The script \texttt{run\_all.sh} executes notebooks 02 to 07 in Python 3.12.
+I used \texttt{GridSearchCV} in scikit-learn~\cite{Pedregosa2011} to compare
+8 to 24 settings per model (Table~\ref{tab:hyperparameters}). Each fold uses its own training data for scaling
 and encoding. The script \texttt{annual\_errors.py} plots yearly errors from
 the predictions saved by notebook 05.
 
 \resulttable{tab2_hyperparameters}{Model settings selected by expanding-window validation, 2016--2020.}
+\ifreportstyle\else
+\FloatBarrier
+The notebooks use the same feature definitions, forecast years and error
+measures from \texttt{helpers.py}. The run script starts each notebook in a
+fresh Python session, and the notebooks exchange data through saved files.
+The repository includes the downloaded data, so the analysis can run offline
+after the packages are installed.
 
-\ifreportstyle\clearpage\else\FloatBarrier\fi
+I select the settings for each model separately, once with housing data
+alone and once with interest rates included. For example, the selected ridge penalty falls from 316
+to 100 when I include rates. Gradient boosting uses the same settings in
+both cases. I keep those choices fixed when I evaluate the test forecasts.
+\fi
+
+\reportbreak
+\ifreportstyle\else\renewcommand{\arraystretch}{1.0}\fi
 \section{Results}
 \label{sec:results}
 \subsection{Forecast Accuracy}
 
-The housing-only neural network had the lowest test RMSE (0.378), followed
-by ridge (0.382). Both beat the no-change forecast (0.420).
+The neural network using housing data alone had the lowest test RMSE (0.378), followed
+by ridge (0.382). Both beat the no-change forecast (0.420) in Table~\ref{tab:accuracy}.
 
 \resulttable{tab3_accuracy}{Forecast errors in percentage points and skill in percent. RMSE (w.) uses dwelling weights.}
 
-\ifreportstyle\else\clearpage\fi
+\ifreportstyle\else\FloatBarrier\fi
 \subsection{The Effect of Adding Interest Rates}
 
-Rates raised overall test RMSE for all four models. The random forest improved
-in three years, but its losses in the other two outweighed those gains. Boosting
-and the neural network performed worse in all five years ($p=0.04$ for each).
+Test RMSE rose for all four models (Table~\ref{tab:rategain}).
+For the random forest, losses in two years outweighed gains in three.
+Boosting and the neural network lost accuracy every year ($p=0.04$ for each).
 
 \resulttable{tab4_rate_gain}{Change in error with interest rates. The 90\% interval applies to the change in MSE.}
 
-In 2023, adding rates more than doubled the RMSE for ridge, from 0.32 to 0.72 points.
+In 2023, adding rates raised ridge RMSE from 0.32 to 0.72 points (Figure~\ref{fig:byyear}).
 
-\reportfigurefile{0.91}{annual_errors.pdf}
+\reportfigurefile{0.86}{annual_errors.pdf}
   {RMSE in percentage points by forecast year. Testing starts in 2021.}{fig:byyear}
 
 \reportbreak
+\ifreportstyle\else\renewcommand{\arraystretch}{1.04}\fi
 \subsection{Forecasts Under Different Interest Rates}
 
 I kept the same 780 housing observations and changed only the rates. For each
 of the fourteen scenarios, I used all six rate features from one historical year.
 
-\reportfigurefile{0.81}{fig5_rate_scenarios.pdf}
+\reportfigurefile{0.78}{fig5_rate_scenarios.pdf}
   {Average forecasts by rate scenario. Shading indicates rates outside the training range.}{fig:scenarios}
 
-Under 2023 rates, ridge predicted a fall of 0.75 points, five times the observed
+Under 2023 rates, ridge predicted a fall of 0.75 points (Figure~\ref{fig:scenarios}), five times the observed
 average decline. The trees reacted less because they assign any rate above
 their highest split to the same branch.
 
-\subsection{Which Predictors Matter Most?}
+\subsection{Importance of Local Vacancy History}
 
 I randomly shuffled each group of predictors 30 times~\cite{Breiman2001}.
-Shuffling local vacancy history raised RMSE by up to 0.07 points, while
+In Figure~\ref{fig:importance}, shuffling local vacancy history raised RMSE by up to 0.07 points, while
 shuffling rates changed it by less than 0.006 points.
 
-\reportfigurefile{0.81}{fig6_importance.pdf}
+\reportfigurefile{0.78}{fig6_importance.pdf}
   {Change in test RMSE after shuffling each group. Negative values indicate lower error.}{fig:importance}
 
 \subsection{Robustness Checks}
 
-Annual refitting reduced the extra error for ridge from 0.154 to 0.065 points.
+Annual refitting cut the extra error for ridge from 0.154 to 0.065 points (Table~\ref{tab:robustness}).
 Using one rate and its change at a time or focusing on groups with at least
 10,000 homes gave the same result. All 24 comparisons favoured housing alone.
 
@@ -437,22 +486,23 @@ dwellings and vacancy $v_i$ in percent. This reduced validation RMSE from
 
 I use a squared-exponential kernel with a separate length scale for each
 predictor, estimated by maximising the marginal likelihood. The five-year
-mortgage rate has the shortest length scale (0.37). Once I include rates,
+mortgage rate has the shortest length scale (0.37) in Table~\ref{tab:gplength}. Once I include rates,
 the length scale for national vacancy rises from 3.28 to 1,494. Both series
 help distinguish the nine training years, which makes their separate effects
 hard to identify.
 
-\reportfigurefile{0.88}{fig7_gp_scenarios.pdf}
+\reportfigurefile{0.85}{fig7_gp_scenarios.pdf}
   {Gaussian process forecasts under historical interest rates. The pink band reflects
   uncertainty about the expected change, excluding noise in vacancy counts.}{fig:gp}
 
-The GP's test RMSE rose from 0.413 to 0.435 points with rates. Its estimated
+Rates raised GP test RMSE from 0.413 to 0.435 points. In Figure~\ref{fig:gp}, the estimated
 standard deviation for the expected change nearly doubled, from 0.32 points
 within the training range to 0.60 outside it. Under the rates of 2023 and
 2024, the forecast returned to the training average of $+0.07$ points even
 though vacancy was falling.
 
 \reportbreak
+\ifreportstyle\else\setlength{\parskip}{6pt}\fi
 \section{Conclusion}
 \label{sec:conclusion}
 
@@ -483,26 +533,27 @@ effects. Building permits could show how much construction was already
 planned when rates changed. Migration and household formation would help
 identify the part of the decline in vacancy driven by demand.
 
-\ifreportstyle\vspace{14pt}\else\Needspace{16\baselineskip}\fi
+\ifreportstyle\vspace{14pt}\else\vspace{12pt}\Needspace{16\baselineskip}\fi
 \appendix
 \section{Declaration of Tools Used}
 \label{sec:tools}
 
-\textbf{Author's contribution.} I developed the research idea and decided
-which calculations and models to use. In particular, I chose to include
-gradient boosting in the comparison of vacancy forecasts with and without
-interest rates.
+\textbf{Author's contribution.} I developed the research question and chose
+the datasets. I selected the vacancy, dwelling stock and rent data from the
+Swiss Federal Statistical Office and the interest rate series from the
+Swiss National Bank.
 
-\textbf{Claude and Claude Code (Anthropic).} Claude wrote the script that
-downloads the six raw data files. Claude Code (Claude Opus 5.5) wrote the shared
-Python functions, notebooks and run script, inspected the data and ran the
-analysis. It proposed the rent lag, the adjustment for Moutier, the annual
-statistical tests and the Gaussian process noise model. It also drafted the
-README, the paper and preliminary presentation materials.
+I designed the comparison of vacancy forecasts with and without interest
+rates. I chose the calculations and forecasting models, including gradient
+boosting. I also contributed to interpreting the results and drawing the
+economic conclusions, with some assistance from the AI tools described below.
 
-\textbf{ChatGPT (OpenAI).} I used ChatGPT for GitHub and Python environment
-setup, code review, editing, preparing the \LaTeX\ layout, redrawing Figure~\ref{fig:byyear}
-from the saved predictions and checking the repository link.
+\textbf{Use of generative AI.} I used Claude (Anthropic) to write the data
+download script and Claude Code (Anthropic) to write and run the Python
+analysis, suggest data cleaning and modelling choices, and draft the paper,
+README and preliminary presentation materials. I used ChatGPT (OpenAI)
+for Python and GitHub setup, code review, editing, \LaTeX\ formatting and
+redrawing Figure~\ref{fig:byyear} from the saved predictions.
 
 \textbf{Software and data.} I used pandas, NumPy, SciPy, scikit-learn,
 matplotlib, openpyxl and requests. I used no additional code from other
@@ -511,7 +562,13 @@ The repository includes the original FSO and SNB data with attribution
 for non-commercial academic use.
 
 \clearpage
-\ifreportstyle\else\phantomsection\fi
+\ifreportstyle\else
+  \setlength{\parskip}{3pt}
+  \phantomsection
+  \let\originalbibliography\thebibliography
+  \renewcommand{\thebibliography}[1]{%
+    \originalbibliography{#1}\small\setlength{\itemsep}{4.5pt}}
+\fi
 \bibliographystyle{siamplain}
 \bibliography{references}
 \end{document}
