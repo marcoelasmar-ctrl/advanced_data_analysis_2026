@@ -1,0 +1,7 @@
+Downloaded on 2026-10-21
+fso_vacancy.csv: https://disseminate.stats.swiss/rest/data/CH1.LWZ,DF_LWZ_1,1.1.0/8100+ZH+BE+LU+UR+SZ+OW+NW+GL+ZG+FR+SO+BS+BL+SH+AR+AI+SG+GR+AG+TG+TI+VD+VS+NE+GE+JU.1+2+3+4+5+6+_T._T+4.OBS+RATE.A
+fso_dwelling_stock.csv: https://disseminate.stats.swiss/rest/data/CH1.GWS,DF_GWS_REG5,1.1.0/A._T._T.1+2+3+4+5+6+_T.8100+ZH+BE+LU+UR+SZ+OW+NW+GL+ZG+FR+SO+BS+BL+SH+AR+AI+SG+GR+AG+TG+TI+VD+VS+NE+GE+JU+700
+fso_rents_canton_rooms.xlsx: https://dam-api.bfs.admin.ch/hub/api/dam/assets/36398431/master
+snb_zimoma.csv: https://data.snb.ch/api/cube/zimoma/data/csv/en
+snb_rendoblim.csv: https://data.snb.ch/api/cube/rendoblim/data/csv/en
+snb_zikrepro.csv: https://data.snb.ch/api/cube/zikrepro/data/csv/en
