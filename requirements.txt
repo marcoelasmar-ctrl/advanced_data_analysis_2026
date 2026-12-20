@@ -4,8 +4,8 @@ pandas==3.1.2
 scipy==1.18.1
 scikit-learn==1.9.1
 matplotlib==3.11.2
-openpyxl==3.1.5        # reads the FSO rent workbook
-jinja2==3.1.6          # pandas needs it to write the LaTeX tables
-requests==2.34.2       # only for 01_get_data.py
-nbconvert==7.17.2      # runs the notebooks from the command line (run_all.sh)
+openpyxl==3.1.5        
+jinja2==3.1.6         
+requests==2.34.2      
+nbconvert==7.17.2      
 ipykernel==7.4.0
