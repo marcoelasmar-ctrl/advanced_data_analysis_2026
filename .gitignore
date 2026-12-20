@@ -19,6 +19,7 @@ paper/*.fdb_latexmk
 paper/*.fls
 paper/*.synctex.gz
 paper/*.toc
+paper/*.thm
 presentation/*.aux
 presentation/*.log
 presentation/*.nav
@@ -32,3 +33,6 @@ presentation/*.fls
 # macro package, so they are not committed. See README for where to get them.
 paper/siamart171218.cls
 paper/siamplain.bst
+
+# The compiled paper is copied to the repository root as paper.pdf
+paper/paper.pdf

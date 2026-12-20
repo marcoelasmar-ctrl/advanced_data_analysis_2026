@@ -8,6 +8,7 @@ Written with Claude Code (Anthropic); see the declaration in the paper's appendi
 """
 
 import json
+import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -227,8 +228,14 @@ def write_table(df, name, caption, label, **kwargs):
     """Write a DataFrame as a LaTeX table that the paper pulls in with \\input."""
     TABLES.mkdir(parents=True, exist_ok=True)
     latex = df.to_latex(caption=caption, label=f"tab:{label}", position="htbp", **kwargs)
-    # Smaller type and centring, so the wider tables fit the SIAM text width.
-    latex = latex.replace("\\begin{table}[htbp]\n", "\\begin{table}[htbp]\n\\small\n\\centering\n", 1)
+    # A bare % (as in "Vacancy rate (%)") would start a LaTeX comment and swallow the rest of the row.
+    latex = re.sub(r"(?<!\\)%", r"\\%", latex)
+    # pandas separates the groups of a two-level index with \cline; use booktabs rules instead.
+    latex = re.sub(r"\\cline\{[^}]*\}\n(?=\\bottomrule)", "", latex)
+    latex = re.sub(r"\\cline\{[^}]*\}", r"\\midrule", latex)
+    # Smaller type, narrower column gaps and centring, so the wider tables fit the SIAM text width.
+    latex = latex.replace("\\begin{table}[htbp]\n",
+                          "\\begin{table}[htbp]\n\\small\n\\centering\n\\setlength{\\tabcolsep}{4pt}\n", 1)
     (TABLES / f"{name}.tex").write_text(latex)
 
 
@@ -256,5 +263,6 @@ def set_plot_style():
 
 def save_figure(fig, name):
     FIGURES.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIGURES / f"{name}.pdf")
+    # No creation date in the PDF, so re-running a notebook does not change an unchanged figure.
+    fig.savefig(FIGURES / f"{name}.pdf", metadata={"CreationDate": None})
     fig.savefig(FIGURES / f"{name}.png")

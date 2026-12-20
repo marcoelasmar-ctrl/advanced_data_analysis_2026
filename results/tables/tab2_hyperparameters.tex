@@ -1,15 +1,15 @@
 \begin{table}[htbp]
 \small
 \centering
+\setlength{\tabcolsep}{4pt}
 \caption{Hyperparameters chosen by time-ordered cross-validation (validation years 2016--2020).}
 \label{tab:hyperparameters}
-\begin{tabular}{p{2.4cm}p{5.2cm}p{5.2cm}}
+\begin{tabular}{p{2.2cm}p{4.8cm}p{4.8cm}}
 \toprule
  & Housing features & Housing + rate features \\
-Model &  &  \\
 \midrule
-Ridge & $\alpha = 316.228$ & $\alpha = 100$ \\
-Random forest & depth none, min. leaf 20, features per split 1 & depth 8, min. leaf 20, features per split 1 \\
+Ridge & $\alpha = 316$ & $\alpha = 100$ \\
+Random forest & no depth limit, min. leaf 20, all features per split & depth 8, min. leaf 20, all features per split \\
 Gradient boosting & learning rate 0.03, depth 5, 100 trees, min. leaf 50 & learning rate 0.03, depth 5, 100 trees, min. leaf 50 \\
 Neural network & layers 16, $\alpha = 1$ & layers 16, $\alpha = 10$ \\
 \bottomrule
