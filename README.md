@@ -7,11 +7,6 @@ ridge regression, a random forest, gradient boosting, a small neural network and
 all forecast as well or better without them, and the rates of 2023–2025 lie outside anything the
 models saw in training.
 
-- **Paper:** [`paper.pdf`](paper.pdf)
-- **Recording (about 15 minutes):** _link to be added_
-
-Semester project for Advanced Data Analytics, HEC Lausanne, autumn 2026. Author: Marco El Asmar.
-
 ## Install
 
 Python 3.12 (the version in the course's Nuvolos workspace). From the repository folder:
