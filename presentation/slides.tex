@@ -1,0 +1,230 @@
+% Slides for the recorded presentation (about 15 minutes).
+% Build:  cd presentation && pdflatex slides && pdflatex slides
+% Figures come from ../figures, made by the notebooks. Numbers are those in results/numbers.json.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{dove}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{series=\bfseries}
+\usepackage{booktabs}
+\usepackage[utf8]{inputenc}
+\graphicspath{{../figures/}}
+
+\title{Do interest rates help forecast\\Swiss housing vacancy?}
+\subtitle{Evidence from cantons and flat sizes, 2012--2026}
+\author{Marco El Asmar}
+\institute{Advanced Data Analytics, HEC Lausanne}
+\date{Autumn 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% --- The question (2 min) ----------------------------------------------------
+
+\begin{frame}{Vacancy and interest rates moved in opposite directions}
+  \centering
+  \includegraphics[width=\textwidth]{fig1_vacancy_and_rates.pdf}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item Vacancy rose from 0.97\% (2013) to 1.72\% (2020), then fell back to 0.93\% (2026)
+    \item Negative SNB rates from 2015 to 2022; SARON and mortgage rates jumped in 2022--23
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The question}
+  \begin{block}{Research question}
+    Do interest rates improve forecasts of next year's change in the vacancy rate,
+    by canton and flat size, \emph{beyond housing-market data alone}?\\[0.3em]
+    And does a model trained in the negative-rate years still work after 2022?
+  \end{block}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Theory says cheap money $\to$ more construction $\to$ more empty flats, with a lag
+    \item But one cycle is weak evidence: pandemic, migration, projects already under way
+    \item So the test is out of sample: same model, with and without the rates
+  \end{itemize}
+\end{frame}
+
+% --- The data (2 min) ----------------------------------------------------------
+
+\begin{frame}{Data: four public sources, one panel}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item FSO: vacant dwellings on 1 June, by canton and rooms
+        \item FSO: dwelling stock (the denominator)
+        \item FSO: average rents (Structural Survey)
+        \item SNB: SARON, 10-year bond, 5-year mortgage rate
+      \end{itemize}
+      \vspace{0.5em}
+      Panel: 26 cantons $\times$ 6 flat sizes $\times$ 14 forecast years\\
+      = \textbf{2,184 rows}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Two cleaning decisions}
+        \small
+        \textbf{Moutier} moved from Bern to Jura in 2026. Moving its dwellings in every
+        year: gap to published rates 0.37 $\to$ 0.00 pp (432 canton-years).\\[0.4em]
+        \textbf{Rents} are published two years late and change method in 2015 and 2018:
+        used as \emph{relative} rents, lagged two years.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The test years lie outside the training range}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig3_rate_ranges.pdf}
+  \begin{itemize}
+    \item Training: SARON between $-0.74\%$ and $0.01\%$; in the test years up to $1.64\%$
+    \item The rates are the same for every canton in a year: nine training years = nine observations
+  \end{itemize}
+\end{frame}
+
+% --- The method (4 min) -----------------------------------------------------
+
+\begin{frame}{Forecasting setup}
+  \begin{itemize}
+    \item Target: $y_{i,t} = v_{i,t+1} - v_{i,t}$, the change in cell $i$'s vacancy rate (pp)
+    \item \textbf{Housing features}: own vacancy rate and change, share for rent, stock growth and
+      size, relative rent, national rate for the same flat size, canton, flat size
+    \item \textbf{Rate features}: 12-month averages of SARON, 10-year bond, mortgage rate, and
+      their changes
+    \item Benchmark: \textbf{no change}, $\hat y = 0$
+  \end{itemize}
+  \vspace{0.3em}
+  \begin{center}
+    \begin{tabular}{ll}
+      \toprule
+      Model & Why \\
+      \midrule
+      Ridge regression & linear baseline; extrapolates \\
+      Random forest, gradient boosting & non-linear; cannot extrapolate \\
+      Small neural network & flexible; average of 5 seeds \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Each model fitted twice: housing features alone, and with the rates.
+\end{frame}
+
+\begin{frame}{Tuning and testing without looking ahead}
+  \begin{itemize}
+    \item Train on forecasts made in 2012--2020, test on 2021--2025, untouched
+    \item Hyperparameters by \textbf{expanding-window} cross-validation: validation years
+      2016--2020, each fitted only on earlier years
+    \item Small grids (8--24 combinations), because nine years leave little room
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{alertblock}{The unit of evidence is the year, not the row}
+    The rates are common to all 156 cells in a year, so 780 test rows are \emph{not} 780
+    independent comparisons. All tests use the five yearly mean loss differences:
+    Diebold--Mariano-type $t$-test, bootstrap over years, count of years the rates helped.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Looking inside the models}
+  \begin{itemize}
+    \item \textbf{Rate scenarios}: hold the test rows' housing features fixed, set the rates to
+      those of each year 2012--2025, look at the average forecast
+    \item \textbf{Grouped permutation importance}: shuffle a group of features, see how much
+      the test error rises
+    \item \textbf{Gaussian process} (extension): one length scale per feature, and an uncertainty
+      that should grow far from the training data
+      \begin{itemize}
+        \item noise per cell from counting: $\sigma_i^2 \approx 2 \cdot 100\, v_i / N_i$
+        \item chosen on validation years: RMSE 0.563 (same noise for all) $\to$ 0.494
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+% --- The results (5 min) ------------------------------------------------------
+
+\begin{frame}{Housing data beat the benchmark; the trees do not}
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    Test years 2021--2025 & RMSE & Skill vs.\ no change & With rates \\
+    \midrule
+    No change & 0.420 & -- & -- \\
+    Neural network, housing & \textbf{0.378} & \textbf{+19\%} & 0.425 \\
+    Ridge, housing & 0.382 & +17\% & 0.537 \\
+    Random forest, housing & 0.452 & $-16\%$ & 0.455 \\
+    Gradient boosting, housing & 0.459 & $-19\%$ & 0.474 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item Trees carry the boom-years' upward drift: mean forecast $+0.05$, actual $-0.15$
+    \item Skill = reduction in mean squared error relative to no change
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Adding the rates never helps}
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig4_error_by_year.pdf}
+  \begin{itemize}
+    \item Validation: no difference (rates help in 1--3 of 5 years)
+    \item Test: worse for every model; boosting and network worse in all 5 years ($p = 0.04$)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Why: what the models believe the rates do}
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig5_rate_scenarios.pdf}
+  \begin{itemize}
+    \item Ridge extrapolates a slope: $-0.75$ pp under 2023 rates, five times the actual fall
+    \item Trees cannot extrapolate: forecasts move by only 0.16--0.17 pp across all rates
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Robustness and the Gaussian process}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \textbf{Robustness}: re-fitting every year, a single rate (3 checks), large cells only
+      \begin{itemize}
+        \item rates help in \textbf{0 of 24} model--check pairs
+      \end{itemize}
+      \vspace{0.5em}
+      \textbf{Gaussian process}
+      \begin{itemize}
+        \item uses the mortgage rate as a \emph{marker of the year} (length scale 0.37)
+        \item uncertainty 0.32 $\to$ 0.60 pp under unseen rates
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\textwidth]{fig7_gp_scenarios.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- What next (2 min) ------------------------------------------------------------
+
+\begin{frame}{Conclusion and next steps}
+  \begin{block}{Answer}
+    No: interest rates do not improve these forecasts. Housing data alone beat a no-change
+    forecast by about a fifth; the rates make every model worse after 2022.
+  \end{block}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item Not ``rates do not matter'': nine years from one monetary regime cannot separate a
+      rate effect from everything else that happened in those years
+  \end{itemize}
+  \textbf{Next steps}
+  \begin{itemize}
+    \item A longer history: published canton rates go back to 1997
+    \item Building permits, to see the supply pipeline directly
+    \item Demand: migration and household formation
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Large Thank you\\[1em]
+  \normalsize Paper, code and data: \texttt{github.com/REPLACE-WITH-USERNAME/REPLACE-WITH-REPOSITORY}
+\end{frame}
+
+\end{document}
