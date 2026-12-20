@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\small
+\centering
+\caption{Effect of adding the six rate features. $\Delta$: with rates minus without (negative = rates help). Interval: bootstrap over years; $p$: two-sided $t$-test on the five yearly mean differences in squared error.}
+\label{tab:rategain}
+\begin{tabular}{llrrcrc}
+\toprule
+ &  & $\Delta$RMSE & $\Delta$MSE & 90\% interval for $\Delta$MSE & $p$ & Years rates helped \\
+Period & Model &  &  &  &  &  \\
+\midrule
+\multirow[t]{4}{*}{Validation 2016--20} & Ridge & -0.001 & -0.001 & [-0.008, 0.008] & 0.88 & 3 of 5 \\
+ & Random forest & 0.002 & 0.001 & [-0.000, 0.003] & 0.25 & 1 of 5 \\
+ & Gradient boosting & 0.001 & 0.001 & [-0.002, 0.003] & 0.76 & 3 of 5 \\
+ & Neural network & 0.011 & 0.010 & [-0.019, 0.039] & 0.63 & 2 of 5 \\
+\cline{1-7}
+\multirow[t]{4}{*}{Test 2021--25} & Ridge & 0.154 & 0.142 & [0.040, 0.256] & 0.13 & 0 of 5 \\
+ & Random forest & 0.003 & 0.003 & [-0.006, 0.013] & 0.72 & 3 of 5 \\
+ & Gradient boosting & 0.015 & 0.014 & [0.008, 0.021] & 0.04 & 0 of 5 \\
+ & Neural network & 0.047 & 0.038 & [0.018, 0.057] & 0.04 & 0 of 5 \\
+\cline{1-7}
+\bottomrule
+\end{tabular}
+\end{table}

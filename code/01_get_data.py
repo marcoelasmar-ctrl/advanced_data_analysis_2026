@@ -11,6 +11,13 @@ Sources (all free, no key needed):
     banks' new-business mortgage rates (cubes zimoma, rendoblim, zikrepro)
 
 Run from the project folder:  python code/01_get_data.py   (under a minute)
+
+The files used in the paper were downloaded with this script on 21 October 2026
+and are committed in data/raw/. Running it again overwrites them with the
+current versions, which the data providers may have revised since.
+
+Drafted with Claude (claude.ai, Anthropic), asked for a script that downloads
+these six files; see the declaration in the paper's appendix.
 """
 
 import time

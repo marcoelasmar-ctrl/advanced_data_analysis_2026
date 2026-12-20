@@ -227,6 +227,8 @@ def write_table(df, name, caption, label, **kwargs):
     """Write a DataFrame as a LaTeX table that the paper pulls in with \\input."""
     TABLES.mkdir(parents=True, exist_ok=True)
     latex = df.to_latex(caption=caption, label=f"tab:{label}", position="htbp", **kwargs)
+    # Smaller type and centring, so the wider tables fit the SIAM text width.
+    latex = latex.replace("\\begin{table}[htbp]\n", "\\begin{table}[htbp]\n\\small\n\\centering\n", 1)
     (TABLES / f"{name}.tex").write_text(latex)
 
 

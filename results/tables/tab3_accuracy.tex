@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\small
+\centering
+\caption{Forecast accuracy (percentage points). Skill: \% reduction in mean squared error relative to the no-change forecast. RMSE (w.): weighted by the number of dwellings in each cell.}
+\label{tab:accuracy}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Validation 2016--20} & \multicolumn{4}{c}{Test 2021--25} \\
+ & RMSE & Skill & RMSE & RMSE (w.) & MAE & Skill \\
+\midrule
+No change & 0.500 & 0.0 & 0.420 & 0.242 & 0.261 & 0.0 \\
+Ridge, housing & 0.454 & 17.3 & 0.382 & 0.201 & 0.234 & 17.2 \\
+Ridge, + rates & 0.453 & 17.7 & 0.537 & 0.457 & 0.428 & -63.3 \\
+Random forest, housing & 0.467 & 12.8 & 0.452 & 0.263 & 0.287 & -15.7 \\
+Random forest, + rates & 0.468 & 12.2 & 0.455 & 0.275 & 0.291 & -17.1 \\
+Gradient boosting, housing & 0.472 & 10.9 & 0.459 & 0.262 & 0.291 & -19.3 \\
+Gradient boosting, + rates & 0.472 & 10.6 & 0.474 & 0.292 & 0.311 & -27.1 \\
+Neural network, housing & 0.446 & 20.3 & 0.378 & 0.190 & 0.229 & 19.0 \\
+Neural network, + rates & 0.457 & 16.3 & 0.425 & 0.253 & 0.271 & -2.4 \\
+\bottomrule
+\end{tabular}
+\end{table}

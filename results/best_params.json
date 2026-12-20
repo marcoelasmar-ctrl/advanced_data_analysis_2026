@@ -1,0 +1,46 @@
+{
+  "housing": {
+    "ridge": {
+      "model__alpha": 316.22776601683796
+    },
+    "random_forest": {
+      "model__max_depth": null,
+      "model__max_features": 1.0,
+      "model__min_samples_leaf": 20
+    },
+    "boosting": {
+      "model__learning_rate": 0.03,
+      "model__max_depth": 5,
+      "model__max_iter": 100,
+      "model__min_samples_leaf": 50
+    },
+    "mlp": {
+      "model__alpha": 1.0,
+      "model__hidden_layer_sizes": [
+        16
+      ]
+    }
+  },
+  "housing+rates": {
+    "ridge": {
+      "model__alpha": 100.0
+    },
+    "random_forest": {
+      "model__max_depth": 8,
+      "model__max_features": 1.0,
+      "model__min_samples_leaf": 20
+    },
+    "boosting": {
+      "model__learning_rate": 0.03,
+      "model__max_depth": 5,
+      "model__max_iter": 100,
+      "model__min_samples_leaf": 50
+    },
+    "mlp": {
+      "model__alpha": 10.0,
+      "model__hidden_layer_sizes": [
+        16
+      ]
+    }
+  }
+}

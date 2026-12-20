@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\small
+\centering
+\caption{Test RMSE (percentage points) by flat size for the no-change forecast and the two models that beat it.}
+\label{tab:bysize}
+\begin{tabular}{lrrrrr}
+\toprule
+ & No change & Ridge, housing & Ridge, + rates & Neural network, housing & Neural network, + rates \\
+Rooms &  &  &  &  &  \\
+\midrule
+1 & 0.739 & 0.692 & 0.765 & 0.687 & 0.742 \\
+2 & 0.482 & 0.434 & 0.570 & 0.423 & 0.489 \\
+3 & 0.358 & 0.296 & 0.512 & 0.300 & 0.370 \\
+4 & 0.274 & 0.220 & 0.458 & 0.218 & 0.281 \\
+5 & 0.185 & 0.174 & 0.411 & 0.170 & 0.191 \\
+6+ & 0.205 & 0.207 & 0.423 & 0.197 & 0.206 \\
+\bottomrule
+\end{tabular}
+\end{table}

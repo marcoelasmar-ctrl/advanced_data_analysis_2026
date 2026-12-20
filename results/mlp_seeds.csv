@@ -1,0 +1,11 @@
+features,seed,test_rmse
+housing,2026,0.39397
+housing,2027,0.37067
+housing,2028,0.37987
+housing,2029,0.39602
+housing,2030,0.36929
+housing+rates,2026,0.42854
+housing+rates,2027,0.41230
+housing+rates,2028,0.43559
+housing+rates,2029,0.41751
+housing+rates,2030,0.43550

@@ -1,0 +1,247 @@
+{
+  "best_test_model": [
+    "mlp",
+    "housing"
+  ],
+  "best_test_rmse": 0.378,
+  "best_test_skill": 19.0,
+  "gain_test_boosting": {
+    "ci": [
+      0.008,
+      0.021
+    ],
+    "d_mse": 0.014,
+    "d_rmse": 0.015,
+    "p": 0.039,
+    "years_helped": 0
+  },
+  "gain_test_mlp": {
+    "ci": [
+      0.018,
+      0.057
+    ],
+    "d_mse": 0.038,
+    "d_rmse": 0.047,
+    "p": 0.044,
+    "years_helped": 0
+  },
+  "gain_test_random_forest": {
+    "ci": [
+      -0.006,
+      0.013
+    ],
+    "d_mse": 0.003,
+    "d_rmse": 0.003,
+    "p": 0.721,
+    "years_helped": 3
+  },
+  "gain_test_ridge": {
+    "ci": [
+      0.04,
+      0.256
+    ],
+    "d_mse": 0.142,
+    "d_rmse": 0.154,
+    "p": 0.132,
+    "years_helped": 0
+  },
+  "gain_validation_boosting": {
+    "ci": [
+      -0.002,
+      0.003
+    ],
+    "d_mse": 0.001,
+    "d_rmse": 0.001,
+    "p": 0.758,
+    "years_helped": 3
+  },
+  "gain_validation_mlp": {
+    "ci": [
+      -0.019,
+      0.039
+    ],
+    "d_mse": 0.01,
+    "d_rmse": 0.011,
+    "p": 0.632,
+    "years_helped": 2
+  },
+  "gain_validation_random_forest": {
+    "ci": [
+      -0.0,
+      0.003
+    ],
+    "d_mse": 0.001,
+    "d_rmse": 0.002,
+    "p": 0.25,
+    "years_helped": 1
+  },
+  "gain_validation_ridge": {
+    "ci": [
+      -0.008,
+      0.008
+    ],
+    "d_mse": -0.001,
+    "d_rmse": -0.001,
+    "p": 0.881,
+    "years_helped": 3
+  },
+  "gp_housing": {
+    "coverage90": 0.936,
+    "rmse": 0.413,
+    "rmse_w": 0.225,
+    "skill": 3.218
+  },
+  "gp_housing+rates": {
+    "coverage90": 0.968,
+    "rmse": 0.435,
+    "rmse_w": 0.234,
+    "skill": -7.268
+  },
+  "gp_length_scales_rates": {
+    "bond10": 4.1,
+    "d_bond10": 6.1,
+    "d_mortgage5": 155.6,
+    "d_saron": 713.3,
+    "mortgage5": 0.4,
+    "saron": 68.2
+  },
+  "gp_rate_gain": {
+    "d_mse": 0.019,
+    "p": 0.299,
+    "years_helped": 1
+  },
+  "gp_sd_inside_outside": [
+    0.317,
+    0.6
+  ],
+  "gp_validation_rmse": {
+    "count noise, c = 0.25": 0.546,
+    "count noise, c = 1": 0.494,
+    "count noise, c = 4": 0.493,
+    "same noise for every cell": 0.563
+  },
+  "importance_rates": {
+    "boosting": 0.002,
+    "mlp": -0.001,
+    "random_forest": 0.0,
+    "ridge": -0.005
+  },
+  "mean_forecast_test": {
+    "actual": -0.148,
+    "boosting": 0.039,
+    "mlp": -0.07,
+    "random_forest": 0.047,
+    "ridge": -0.088
+  },
+  "mean_target_train": 0.074,
+  "national_peak_rate": 1.72,
+  "national_peak_year": 2020,
+  "national_rate_2026": 0.93,
+  "negative_saron_first": "2015-01-01",
+  "negative_saron_last": "2022-08-01",
+  "nochange_rmse_test": 0.42,
+  "nochange_rmse_validation": 0.5,
+  "panel_rows": 2184,
+  "panel_rows_test": 780,
+  "panel_rows_train": 1404,
+  "r2_year_effects": 0.074,
+  "r2_year_effects_weighted": 0.201,
+  "rate_check_max_gap_after": 0.0,
+  "rate_check_max_gap_before": 0.37,
+  "rate_check_n": 432,
+  "rent_cells_filled": 22,
+  "robustness": {
+    "Gradient boosting": {
+      "10-year bond only": 0.008,
+      "5-year mortgage only": 0.008,
+      "Cells $\\geq$ 10,000 dwellings": 0.032,
+      "Main result (frozen at 2020)": 0.015,
+      "Re-fitted every year": 0.032,
+      "SARON only": 0.003
+    },
+    "Neural network": {
+      "10-year bond only": 0.061,
+      "5-year mortgage only": 0.061,
+      "Cells $\\geq$ 10,000 dwellings": 0.058,
+      "Main result (frozen at 2020)": 0.047,
+      "Re-fitted every year": 0.049,
+      "SARON only": 0.058
+    },
+    "Random forest": {
+      "10-year bond only": 0.012,
+      "5-year mortgage only": 0.004,
+      "Cells $\\geq$ 10,000 dwellings": 0.01,
+      "Main result (frozen at 2020)": 0.003,
+      "Re-fitted every year": 0.033,
+      "SARON only": 0.006
+    },
+    "Ridge": {
+      "10-year bond only": 0.007,
+      "5-year mortgage only": 0.016,
+      "Cells $\\geq$ 10,000 dwellings": 0.239,
+      "Main result (frozen at 2020)": 0.154,
+      "Re-fitted every year": 0.065,
+      "SARON only": 0.071
+    }
+  },
+  "robustness_cells_where_rates_help": [
+    0,
+    24
+  ],
+  "scenario_range": {
+    "boosting": 0.16,
+    "mlp": 0.102,
+    "random_forest": 0.168,
+    "ridge": 0.972
+  },
+  "stock_median": 15418,
+  "stock_min": 219,
+  "test_max_bond10": 1.1,
+  "test_max_mortgage5": 2.74,
+  "test_max_saron": 1.64,
+  "test_rmse_boosting_housing": 0.459,
+  "test_rmse_boosting_housing+rates": 0.474,
+  "test_rmse_mlp_housing": 0.378,
+  "test_rmse_mlp_housing+rates": 0.425,
+  "test_rmse_random_forest_housing": 0.452,
+  "test_rmse_random_forest_housing+rates": 0.455,
+  "test_rmse_ridge_housing": 0.382,
+  "test_rmse_ridge_housing+rates": 0.537,
+  "test_skill_boosting_housing": -19.3,
+  "test_skill_boosting_housing+rates": -27.1,
+  "test_skill_mlp_housing": 19.0,
+  "test_skill_mlp_housing+rates": -2.4,
+  "test_skill_random_forest_housing": -15.7,
+  "test_skill_random_forest_housing+rates": -17.1,
+  "test_skill_ridge_housing": 17.2,
+  "test_skill_ridge_housing+rates": -63.3,
+  "test_years_above_train_range_bond10": 1,
+  "test_years_above_train_range_mortgage5": 2,
+  "test_years_above_train_range_saron": 3,
+  "train_range_bond10": [
+    -0.6,
+    1.02
+  ],
+  "train_range_mortgage5": [
+    1.09,
+    1.77
+  ],
+  "train_range_saron": [
+    -0.74,
+    0.01
+  ],
+  "val_rmse_boosting_housing": 0.472,
+  "val_rmse_boosting_housing+rates": 0.472,
+  "val_rmse_mlp_housing": 0.446,
+  "val_rmse_mlp_housing+rates": 0.457,
+  "val_rmse_random_forest_housing": 0.467,
+  "val_rmse_random_forest_housing+rates": 0.468,
+  "val_rmse_ridge_housing": 0.454,
+  "val_rmse_ridge_housing+rates": 0.453,
+  "years_outside_training_range": [
+    2022,
+    2023,
+    2024,
+    2025
+  ]
+}
