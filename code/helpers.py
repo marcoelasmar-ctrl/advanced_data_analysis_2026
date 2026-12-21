@@ -3,8 +3,6 @@
 Anything that more than one notebook needs lives here: file locations, the
 feature lists, the year-by-year cross-validation split, the error measures,
 the model definitions and a few plotting and output utilities.
-
-Written with Claude Code (Anthropic); see the declaration in the paper's appendix.
 """
 
 import json
@@ -21,6 +19,8 @@ from sklearn.linear_model import Ridge
 from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+# Claude Code was used to build the shared data, modelling, scoring and plotting functions.
 
 # --- Locations -------------------------------------------------------------
 
